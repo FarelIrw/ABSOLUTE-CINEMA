@@ -1,5 +1,7 @@
+import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useShake } from "../../functions/useShake";
 import { FlatList, Pressable, Text, View } from "react-native";
 import MovieCard from "../../components/MovieCard";
 import SearchBar, { SearchEmpty } from "../../components/SearchBar";
@@ -39,6 +41,16 @@ export default function Explore() {
     selected === "Semua" ? allMovies : getMoviesByGenre(allMovies, selected as Genre);
   const visibleMovies = searchMovies(genreMovies, query);
 
+  // Dipakai oleh goyangan HP (sensor) DAN tombol 🎲 Acak
+  const pickRandomMovie = useCallback(() => {
+    if (visibleMovies.length === 0) return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const random = visibleMovies[Math.floor(Math.random() * visibleMovies.length)];
+    router.push(`/movie/${random.id}`);
+  }, [visibleMovies, router]);
+
+  useShake(pickRandomMovie);
+
   return (
     <View style={exploreStyles.container}>
       <View style={exploreStyles.header}>
@@ -51,14 +63,32 @@ export default function Explore() {
 
       <SearchBar value={query} onChangeText={setQuery} />
 
-      <View style={{ paddingVertical: 12 }}>
+      <View style={{ paddingVertical: 12, flexDirection: "row", alignItems: "center" }}>
+        {/* Tombol film acak, tepat di sebelah kiri chip "Semua" */}
+        <Pressable
+          onPress={pickRandomMovie}
+          style={{
+            paddingVertical: 8,
+            paddingHorizontal: 14,
+            borderRadius: 20,
+            marginLeft: 16,
+            marginRight: 8,
+            backgroundColor: "#1a1a24",
+            borderWidth: 1,
+            borderColor: "#2a2a38",
+          }}
+        >
+          <Text style={{ color: "#ffffff", fontWeight: "600" }}>🎲 Acak</Text>
+        </Pressable>
+
         <FlatList
           horizontal
+          style={{ flex: 1 }}
           data={filters}
           keyExtractor={(item) => item}
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 16 }}
+          contentContainerStyle={{ paddingRight: 16 }}
           renderItem={({ item }) => (
             <Pressable
               // setParams() mengubah parameter layar ini tanpa pindah halaman
