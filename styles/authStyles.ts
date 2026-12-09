@@ -161,6 +161,48 @@ export const authStyles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 20,
   },
+  locationCard: {
+    marginTop: 16,
+  },
+  locationHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  locationTitle: {
+    color: AUTH.text,
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  locationDescription: {
+    color: AUTH.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  locationResult: {
+    backgroundColor: AUTH.bg,
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 14,
+  },
+  locationValue: {
+    color: AUTH.text,
+    fontSize: 13,
+    fontVariant: ["tabular-nums"],
+  },
+  locationMeta: {
+    color: AUTH.muted,
+    fontSize: 12,
+    marginTop: 5,
+  },
+  locationError: {
+    color: AUTH.error,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 12,
+  },
   profileEmpty: {
     color: AUTH.muted,
     textAlign: "center",
