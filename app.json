@@ -32,12 +32,14 @@
       ],
       "expo-font",
       "expo-secure-store",
+      "expo-notifications",
       [
         "expo-location",
         {
           "locationWhenInUsePermission": "Izinkan Absolute Cinema mengakses lokasi saat Anda meminta koordinat lokasi saat ini."
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }
