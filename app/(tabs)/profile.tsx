@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { router } from "expo-router";
 import * as Location from "expo-location";
 import { useAuth } from "../../context/AuthContext";
 import { AUTH, authStyles } from "../../styles/authStyles";
@@ -87,6 +88,23 @@ export default function Screen() {
             </Pressable>
           </View>
         )}
+
+        <View style={authStyles.card}>
+          <View style={authStyles.locationHeading}>
+            <Ionicons name="notifications-outline" size={22} color={AUTH.text} />
+            <Text style={authStyles.locationTitle}>Pusat notifikasi</Text>
+          </View>
+          <Text style={authStyles.locationDescription}>
+            Buat pengingat lokal dan terjadwal, atau daftarkan token push perangkat.
+          </Text>
+          <Pressable
+            style={authStyles.button}
+            onPress={() => router.push("/notifications")}
+            accessibilityRole="button"
+          >
+            <Text style={authStyles.buttonText}>Kelola Notifikasi</Text>
+          </Pressable>
+        </View>
 
         <View style={[authStyles.card, authStyles.locationCard]}>
           <View style={authStyles.locationHeading}>
