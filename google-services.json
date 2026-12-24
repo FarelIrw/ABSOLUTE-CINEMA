@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1095307292229",
+    "project_id": "absolute-cinema-b7b36",
+    "storage_bucket": "absolute-cinema-b7b36.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1095307292229:android:f46797a6d151c826b97d2c",
+        "android_client_info": {
+          "package_name": "com.absolutecinema"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6ky-jK6hfYta_rtPuhmh8nyEifMTBQLQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
