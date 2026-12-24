@@ -4,6 +4,7 @@ import * as Device from "expo-device";
 import { AndroidImportance } from "expo-notifications";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
+import { useMovies } from "../context/MoviesContext";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -77,6 +78,7 @@ async function registerForPushNotifications() {
 }
 
 export default function NotificationsScreen() {
+  const { allMovies } = useMovies();
   const [busy, setBusy] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushToken, setPushToken] = useState<string | null>(null);
@@ -162,6 +164,26 @@ export default function NotificationsScreen() {
         }),
       "Pengingat harian dijadwalkan setiap pukul 14.50.",
       "Pengingat harian pukul 14.50"
+    );
+
+  // Modul 6 (penerima & perutean): notifikasi lokal yang membawa payload `data`.
+  // Ketuk notifikasinya (saat app di foreground/background/ditutup) -> NotificationRouter memindahkan layar.
+  const scheduleRoutingTest = (data: Record<string, unknown>, label: string) =>
+    runNotificationAction(
+      () =>
+        Notifications.scheduleNotificationAsync({
+          content: {
+            title: "Uji perutean 🎯",
+            body: `Ketuk untuk membuka: ${label}`,
+            data,
+            sound: "default",
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+            seconds: 5,
+          },
+        }),
+      `Notifikasi uji (${label}) tiba 5 detik lagi. Tutup/background-kan app lalu ketuk notifikasinya.`
     );
 
   const cancelScheduledNotification = async () => {
@@ -255,6 +277,39 @@ export default function NotificationsScreen() {
             <Text style={styles.cancelText}>Batalkan pengingat terakhir</Text>
           </Pressable>
           {scheduledLabel && <Text style={styles.meta}>Terakhir dijadwalkan: {scheduledLabel}</Text>}
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHeading}>
+            <Ionicons name="navigate-outline" size={22} color="#E50914" />
+            <Text style={styles.cardTitle}>Uji perutean notifikasi</Text>
+          </View>
+          <Text style={styles.description}>
+            Kirim notifikasi lokal berisi payload data. Saat diketuk, aplikasi membuka layar
+            tujuan sesuai isi data.
+          </Text>
+          <ActionButton
+            label="Buka detail film pertama"
+            icon="film-outline"
+            onPress={() => {
+              // Layar detail mencari film di daftar yang sudah dimuat, jadi pakai id film yang benar-benar ada.
+              const first = allMovies[0];
+              if (!first) {
+                setMessage("Daftar film belum termuat. Buka tab Beranda dulu, lalu coba lagi.");
+                return;
+              }
+              scheduleRoutingTest({ movieId: first.id }, `detail film "${first.title}"`);
+            }}
+            disabled={busy}
+            secondary
+          />
+          <ActionButton
+            label="Buka tab Favorit"
+            icon="heart-outline"
+            onPress={() => scheduleRoutingTest({ screen: "favorites" }, "tab Favorit")}
+            disabled={busy}
+            secondary
+          />
         </View>
 
         <View style={styles.card}>
