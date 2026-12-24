@@ -14,6 +14,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { isRunningInExpoGo } from "expo";
 
 const CHANNEL_ID = "cinema-reminders";
 
@@ -43,7 +44,7 @@ async function registerForPushNotifications() {
   if (Platform.OS === "web") {
     throw new Error("Pendaftaran push token hanya tersedia di Android dan iOS.");
   }
-  if (Platform.OS === "android" && Constants.expoVersion !== null) {
+  if (Platform.OS === "android" && isRunningInExpoGo()) {
     throw new Error(
       "Expo Go Android tidak mendukung pendaftaran push token. Gunakan development build; notifikasi lokal tetap bisa diuji."
     );
