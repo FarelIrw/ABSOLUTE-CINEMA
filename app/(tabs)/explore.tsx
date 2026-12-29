@@ -1,9 +1,8 @@
-import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
-import { useShake } from "../../functions/useShake";
+import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import MovieCard from "../../components/MovieCard";
+import ScreenHeader from "../../components/ScreenHeader";
 import SearchBar, { SearchEmpty } from "../../components/SearchBar";
 import { useMovies } from "../../context/MoviesContext";
 import {
@@ -41,71 +40,42 @@ export default function Explore() {
     selected === "Semua" ? allMovies : getMoviesByGenre(allMovies, selected as Genre);
   const visibleMovies = searchMovies(genreMovies, query);
 
-  // Dipakai oleh goyangan HP (sensor) DAN tombol 🎲 Acak
-  const pickRandomMovie = useCallback(() => {
-    if (visibleMovies.length === 0) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const random = visibleMovies[Math.floor(Math.random() * visibleMovies.length)];
-    router.push(`/movie/${random.id}`);
-  }, [visibleMovies, router]);
-
-  useShake(pickRandomMovie);
-
   return (
     <View style={exploreStyles.container}>
-      <View style={exploreStyles.header}>
-        <Text style={exploreStyles.title}>Absolute Cinema</Text>
-        <Text style={{ color: "#a0a0b0", marginTop: 4 }}>
-          {visibleMovies.length} film • rata-rata rating{" "}
-          {visibleMovies.length > 0 ? getAverageRating(visibleMovies).toFixed(1) : "-"}
-        </Text>
-      </View>
+      <ScreenHeader
+        title="Jelajah"
+        subtitle={`${visibleMovies.length} film • Rata-rata rating ${
+          visibleMovies.length > 0 ? getAverageRating(visibleMovies).toFixed(1) : "-"
+        }`}
+      />
 
       <SearchBar value={query} onChangeText={setQuery} />
 
-      <View style={{ paddingVertical: 12, flexDirection: "row", alignItems: "center" }}>
-        {/* Tombol film acak, tepat di sebelah kiri chip "Semua" */}
-        <Pressable
-          onPress={pickRandomMovie}
-          style={{
-            paddingVertical: 8,
-            paddingHorizontal: 14,
-            borderRadius: 20,
-            marginLeft: 16,
-            marginRight: 8,
-            backgroundColor: "#1a1a24",
-            borderWidth: 1,
-            borderColor: "#2a2a38",
-          }}
-        >
-          <Text style={{ color: "#ffffff", fontWeight: "600" }}>🎲 Acak</Text>
-        </Pressable>
-
+      <View style={exploreStyles.chipsWrap}>
         <FlatList
           horizontal
-          style={{ flex: 1 }}
           data={filters}
           keyExtractor={(item) => item}
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingRight: 16 }}
+          contentContainerStyle={exploreStyles.chipsContent}
           renderItem={({ item }) => (
             <Pressable
               // setParams() mengubah parameter layar ini tanpa pindah halaman
               onPress={() => router.setParams({ genre: item })}
-              style={{
-                paddingVertical: 8,
-                paddingHorizontal: 14,
-                borderRadius: 20,
-                marginRight: 8,
-                backgroundColor: item === selected ? "#ffffff" : "#1a1a24",
-              }}
+              style={({ pressed }) => [
+                exploreStyles.chip,
+                item === selected && exploreStyles.chipActive,
+                pressed && { opacity: 0.7 },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: item === selected }}
             >
               <Text
-                style={{
-                  color: item === selected ? "#0f0f14" : "#ffffff",
-                  fontWeight: "600",
-                }}
+                style={[
+                  exploreStyles.chipText,
+                  item === selected && exploreStyles.chipTextActive,
+                ]}
               >
                 {item}
               </Text>
@@ -119,7 +89,8 @@ export default function Explore() {
         keyExtractor={(item) => String(item.id)}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={exploreStyles.listContent}
+        ItemSeparatorComponent={() => <View style={exploreStyles.listSeparator} />}
         renderItem={({ item }) => (
           <MovieCard
             movie={item}
@@ -127,15 +98,7 @@ export default function Explore() {
             onPress={() => router.push(`/movie/${item.id}`)}
           />
         )}
-        ListEmptyComponent={
-          query.trim() !== "" ? (
-            <SearchEmpty query={query} />
-          ) : (
-            <Text style={{ color: "#a0a0b0", textAlign: "center", marginTop: 32 }}>
-              Film tidak ditemukan
-            </Text>
-          )
-        }
+        ListEmptyComponent={<SearchEmpty />}
       />
     </View>
   );

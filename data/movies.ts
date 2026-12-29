@@ -3,15 +3,16 @@ import { Movie } from "../types/movie";
 export const movies: Movie[] = [
   {
     id: 1,
-    title: "The Shawshank Redemption",
-    genre: ["Drama"],
-    year: 1994,
+    title: "Weathering With You",
+    genre: ["Animation"],
+    year: 2019,
     rating: 9.3,
     duration: 142,
     synopsis:
-      "Seorang bankir yang dihukum atas pembunuhan yang tidak ia lakukan menjalin persahabatan dan menjaga harapan di dalam penjara.",
+      "Hodaka Morishima, seorang siswa SMA yang melarikan diri ke Tokyo, bertemu dengan Hina Amano, gadis misterius yang memiliki kemampuan menghentikan hujan dan memanggil cuaca cerah.",
+    trailerUrl: "https://oqmvdlxsoxriqycmslfd.supabase.co/storage/v1/object/public/Movies/Tenki%20No%20Ko.mp4", // tempel link YouTube trailer di sini
   },
-  
+
   {
     id: 2,
     title: "Inception",
@@ -21,6 +22,7 @@ export const movies: Movie[] = [
     duration: 148,
     synopsis:
       "Seorang pencuri yang mencuri rahasia lewat mimpi diberi tugas menanamkan sebuah ide ke dalam pikiran target.",
+    trailerUrl: "", // tempel link YouTube trailer di sini
   },
   {
     id: 3,
@@ -31,6 +33,7 @@ export const movies: Movie[] = [
     duration: 169,
     synopsis:
       "Sekelompok astronot melintasi lubang cacing untuk mencari planet baru demi menyelamatkan umat manusia.",
+    trailerUrl: "", // tempel link YouTube trailer di sini
   },
   {
     id: 4,
@@ -41,6 +44,7 @@ export const movies: Movie[] = [
     duration: 125,
     synopsis:
       "Seorang gadis terjebak di dunia roh dan harus bekerja di pemandian untuk menyelamatkan orang tuanya.",
+    trailerUrl: "", // tempel link YouTube trailer di sini
   },
   {
     id: 5,
@@ -51,6 +55,7 @@ export const movies: Movie[] = [
     duration: 132,
     synopsis:
       "Keluarga miskin menyusup ke kehidupan keluarga kaya, dan hubungan keduanya berubah menjadi tak terduga.",
+    trailerUrl: "", // tempel link YouTube trailer di sini
   },
   {
     id: 6,
@@ -61,16 +66,18 @@ export const movies: Movie[] = [
     duration: 106,
     synopsis:
       "Seorang drummer muda berambisi menjadi hebat di bawah bimbingan instruktur musik yang sangat keras.",
+    trailerUrl: "", // tempel link YouTube trailer di sini
   },
   {
     id: 7,
-    title: "Pengabdi Setan",
+    title: "Avengers: Doomsday",
     genre: ["Horror"],
-    year: 2017,
+    year: 2026,
     rating: 6.5,
     duration: 107,
     synopsis:
       "Sebuah keluarga diteror kekuatan gaib setelah sang ibu meninggal dunia.",
+    trailerUrl: "https://oqmvdlxsoxriqycmslfd.supabase.co/storage/v1/object/public/Movies/Avangers%20-%20DoomsDays.mp4", // tempel link YouTube trailer di sini
   },
   {
     id: 8,
@@ -81,6 +88,7 @@ export const movies: Movie[] = [
     duration: 107,
     synopsis:
       "Mengisahkan Maya, seorang gadis yang mendatangi sebuah desa terpencil demi mengklaim rumah warisan orang tuanya, tanpa mengetahui bahwa kedatangannya memicu malapetaka kelam terkait kutukan di desa tersebut",
+    trailerUrl: "", // tempel link YouTube trailer di sini
   },
   {
     id: 9,
@@ -91,5 +99,6 @@ export const movies: Movie[] = [
     duration: 130,
     synopsis:
       " Sekelompok mahasiswa yang menjalani program Kuliah Kerja Nyata (KKN) di sebuah desa terpencil mengalami serangkaian kejadian mistis setelah melanggar aturan adat setempat.",
+    trailerUrl: "", // tempel link YouTube trailer di sini
   },
 ];

@@ -6,6 +6,7 @@ import { useMovies } from "../../context/MoviesContext";
 export default function Home() {
   const router = useRouter();
   const { allMovies, details } = useMovies();
+  
 
   return (
     <HomeScreen

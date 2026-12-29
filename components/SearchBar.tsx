@@ -1,9 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
+import AppIcon from "./AppIcon";
 import { searchStyles } from "../styles/searchStyle";
+import { COLORS } from "../styles/theme";
 
-// Warna pengganti jika SEARCH belum didefinisikan di file style
-const SEARCH = { muted: "#a0a0b0" };
+const SEARCH = { muted: COLORS.muted };
 
 interface SearchBarProps  {
   value: string;
@@ -11,15 +12,18 @@ interface SearchBarProps  {
   placeholder?: string;
 };
 
-// Kotak pencarian: ikon kaca pembesar, input, dan tombol hapus (muncul saat ada teks)
+// Kotak pencarian: ikon kaca pembesar, input, dan tombol hapus (muncul saat ada teks).
+// Saat difokuskan, garis tepinya memutih sebagai penanda.
 export default function SearchBar({
   value,
   onChangeText,
-  placeholder = "Cari judul, genre, atau tahun...",
+  placeholder = "Cari judul, genre, tahun...",
 }: SearchBarProps) {
+  const [focused, setFocused] = useState(false);
+
   return (
-    <View style={searchStyles.wrap}>
-      <Ionicons name="search" size={18} color={SEARCH.muted} />
+    <View style={[searchStyles.wrap, focused && searchStyles.wrapFocused]}>
+      <AppIcon name="magnify" size={20} color={focused ? COLORS.text : SEARCH.muted} />
 
       <TextInput
         style={searchStyles.input}
@@ -30,17 +34,20 @@ export default function SearchBar({
         returnKeyType="search"
         autoCorrect={false}
         autoCapitalize="none"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         accessibilityLabel="Cari film"
       />
 
       {value.length > 0 && (
         <Pressable
           onPress={() => onChangeText("")}
+          style={searchStyles.clear}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Hapus pencarian"
         >
-          <Ionicons name="close-circle" size={18} color={SEARCH.muted} />
+          <AppIcon name="close" size={18} color={SEARCH.muted} />
         </Pressable>
       )}
     </View>
@@ -48,14 +55,13 @@ export default function SearchBar({
 }
 
 // Tampilan saat hasil pencarian kosong (dipakai di ListEmptyComponent)
-export function SearchEmpty({ query }: { query: string }) {
+export function SearchEmpty() {
   return (
     <View style={searchStyles.empty}>
-      <Ionicons name="film-outline" size={48} color={SEARCH.muted} />
+      <AppIcon name="movie-off-outline" size={48} color={SEARCH.muted} />
       <Text style={searchStyles.emptyTitle}>Film tidak ditemukan</Text>
       <Text style={searchStyles.emptyText}>
-        Tidak ada hasil untuk &quot;{query}&quot;. Coba kata kunci lain, misalnya judul,
-        genre, atau tahun rilis.
+        Coba ubah kata kunci pencarian atau pilih genre lain.
       </Text>
     </View>
   );

@@ -1,55 +1,62 @@
-import { Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import { COLORS, RADIUS, SPACE, TYPE } from "./theme";
 
 // Warna navbar: diambil dari tema bawaan app (homeStyles & chip filter genre)
 export const NAV = {
-  surface: "#1a1a24", // sama dengan header & kartu
-  border: "#2a2a38",
-  muted: "#a0a0b0", // teks redup
-  active: "#ffffff", // warna ikon & label tab aktif
+  surface: COLORS.surface, // sama dengan header & kartu
+  border: COLORS.border,
+  muted: COLORS.muted, // teks redup
+  active: COLORS.text, // warna ikon & label tab aktif
 };
 
 // External style: dipakai oleh components/BottomNav.tsx
 export const navStyles = StyleSheet.create({
-  // Pembungkus: melayang di atas konten (absolute) supaya tidak ada pita gelap di belakang bar
+  // Pembungkus: melayang di atas konten (absolute) supaya tidak ada pita gelap di belakang bar.
+  // Jarak bawah diisi di BottomNav dari safe-area perangkat (gesture bar / home indicator).
   wrap: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 16,
-    paddingBottom: Platform.OS === "ios" ? 32 : 15,
-  },
-  // Bar melayang dengan sudut bulat penuh
-  bar: {
-    flexDirection: "row",
-    justifyContent: "space-around",
+    paddingHorizontal: SPACE.md,
     alignItems: "center",
+  },
+  // Bar melayang dengan sudut bulat penuh (lebar maks 366, di tengah layar)
+  bar: {
+    width: "100%",
+    maxWidth: 380,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.xs,
     backgroundColor: NAV.surface,
-    borderRadius: 30,
+    borderRadius: RADIUS.nav,
     borderWidth: 1,
     borderColor: NAV.border,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    padding: 5,
     elevation: 8,
     shadowColor: "#000000",
     shadowOpacity: 0.4,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
   },
-  // Satu tab: ikon + label. Saat aktif hanya warnanya yang berubah
+  // Satu tab: ikon + label. Tab aktif diberi "pil" latar sehingga terlihat
+  // bukan hanya dari warna (membantu pengguna buta warna / layar terang).
   item: {
     flex: 1,
+    minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    marginHorizontal: 4,
+    gap: SPACE.xs,
+    paddingVertical: SPACE.sm,
+    paddingHorizontal: 3,
+    borderRadius: RADIUS.pill,
+  },
+  itemActive: {
+    backgroundColor: NAV.border,
   },
   label: {
-    fontSize: 12,
-    marginTop: 4,
+    ...TYPE.navLabel,
     color: NAV.muted,
-    fontWeight: "500",
   },
   labelActive: {
     color: NAV.active,
@@ -64,13 +71,13 @@ export const navStyles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   placeholderTitle: {
-    color: "#ffffff",
+    color: COLORS.text,
     fontSize: 20,
     fontWeight: "700",
     marginTop: 16,
   },
   placeholderText: {
-    color: "#a0a0b0",
+    color: COLORS.muted,
     textAlign: "center",
     marginTop: 6,
     lineHeight: 20,

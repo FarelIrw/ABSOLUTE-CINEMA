@@ -9,6 +9,7 @@ const SCREEN_ROUTES: Record<string, Href> = {
   subscription: "/subscription",
   profile: "/profile",
   notifications: "/notifications",
+  tabbaru: "/tabbaru",
 };
 
 /**

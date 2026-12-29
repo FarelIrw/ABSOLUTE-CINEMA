@@ -14,4 +14,5 @@ export interface Movie {
   rating: number; // skala 0-10
   duration: number; // dalam menit
   synopsis: string;
+  trailerUrl?: string; // URL trailer YouTube atau video ID
 };
