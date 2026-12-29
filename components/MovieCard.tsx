@@ -1,10 +1,12 @@
-import { Image, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { formatDuration } from "../functions/movieUtils";
 import { exploreStyles } from "../styles/exploreStyles";
 import { Movie } from "../types/movie";
+import Poster from "./Poster";
+import RatingBadge from "./RatingBadge";
 
 interface MovieCardProps {
-  movie: Movie; 
+  movie: Movie;
   posterUrl?: string | null;
   onPress?: () => void; // dipanggil saat kartu ditekan
 };
@@ -14,30 +16,13 @@ export default function MovieCard({ movie, posterUrl, onPress }: MovieCardProps)
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [exploreStyles.card, pressed && { opacity: 0.7 }]}
+      accessibilityRole="button"
+      accessibilityLabel={`${movie.title}, ${movie.year}, rating ${movie.rating}`}
+      accessibilityHint="Buka detail film"
     >
       <View style={exploreStyles.posterWrapper}>
-        
-        {posterUrl ? (
-          <Image source={{ uri: posterUrl }} style={exploreStyles.poster} />
-        ) : (
-          <View style={exploreStyles.posterPlaceholder}>
-            <Text style={exploreStyles.posterPlaceholderText} numberOfLines={4}>
-              {movie.title}
-            </Text>
-          </View>
-        )}
-
-        <View style={exploreStyles.ratingBadge}>
-          <Text
-            style={{
-              fontSize: 16,
-              fontWeight: "bold",
-              color: movie.rating > 8 ? "#22c55e" : "#facc15",
-            }}
-          >
-            ⭐ {movie.rating}
-          </Text>
-        </View>
+        <Poster uri={posterUrl} title={movie.title} style={exploreStyles.poster} />
+        <RatingBadge rating={movie.rating} size="sm" style={exploreStyles.ratingBadge} />
       </View>
 
       <View style={exploreStyles.cardBody}>
@@ -45,16 +30,14 @@ export default function MovieCard({ movie, posterUrl, onPress }: MovieCardProps)
           {movie.title}
         </Text>
 
-        <Text style={exploreStyles.cardInfo}>
-          {movie.genre.join(", ")} • {movie.year} • {" "}
-          {formatDuration(movie.duration)}
+        <Text style={exploreStyles.cardInfo} numberOfLines={2}>
+          {movie.genre.join(", ")} • {movie.year} • {formatDuration(movie.duration)}
         </Text>
 
-        <Text style={exploreStyles.cardSynopsis} numberOfLines={5}>
+        <Text style={exploreStyles.cardSynopsis} numberOfLines={3}>
           {movie.synopsis}
         </Text>
       </View>
-      
     </Pressable>
   );
 }
