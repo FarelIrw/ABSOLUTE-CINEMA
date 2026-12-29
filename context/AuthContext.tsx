@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { AppState } from "react-native";
+import { removePushToken } from "../lib/push";
 import { supabase } from "../lib/supabase";
 
 // AuthContext global berbasis Supabase.
@@ -19,6 +20,8 @@ export interface AuthUser {
   id: string;
   email: string;
   callsign: string; // disimpan di user_metadata saat sign-up
+  avatarUrl: string | null; // foto profil
+  createdAt: string; // tanggal bergabung
 }
 
 export interface AuthSession {
@@ -44,6 +47,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 // Ubah objek User milik Supabase menjadi AuthUser yang dipakai layar
 function toAuthUser(user: User): AuthUser {
   const callsign = user.user_metadata?.callsign;
+  const avatarUrl = user.user_metadata?.avatar_url;
   return {
     id: user.id,
     email: user.email ?? "",
@@ -51,6 +55,8 @@ function toAuthUser(user: User): AuthUser {
       typeof callsign === "string" && callsign !== ""
         ? callsign
         : (user.email?.split("@")[0] ?? "Pengguna"),
+    avatarUrl: typeof avatarUrl === "string" ? avatarUrl : null,
+    createdAt: user.created_at,
   };
 }
 
@@ -181,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async (): Promise<void> => {
     // Sesi lokal tetap dihapus walaupun permintaan ke server gagal, dan
     // onAuthStateChange akan memberi tahu guard bahwa session sudah null.
+    await removePushToken().catch(() => {});
     await supabase.auth.signOut();
   }, []);
 
