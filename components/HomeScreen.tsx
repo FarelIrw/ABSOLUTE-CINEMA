@@ -5,7 +5,7 @@ import { homeStyles } from "../styles/homeStyles";
 import { Movie } from "../types/movie";
 import HeroCarousel from "./HeroCarousel";
 import MovieRow from "./MovieRow";
-import ScreenHeader from "./ScreenHeader";
+import HomeHeader from "./HomeHeader";
 
 interface HomeScreenProps {
   movies: Movie[]; // data gabungan manual + TMDB (allMovies dari App)
@@ -31,7 +31,7 @@ export default function HomeScreen({ movies, details, onSeeAll, onMoviePress }: 
 
   return (
     <View style={homeStyles.container}>
-      <ScreenHeader title="Absolute Cinema" subtitle="Tonton film favoritmu" />
+      <HomeHeader />
 
       <ScrollView contentContainerStyle={homeStyles.content} showsVerticalScrollIndicator={false}>
         {/* Carousel: 5 film dengan rating tertinggi */}

@@ -120,7 +120,7 @@ export const homeStyles = StyleSheet.create({
   },
   dotActive: {
     width: 20,
-    backgroundColor: COLORS.gold,
+    backgroundColor: COLORS.brand,
   },
 
   // Baris horizontal (Rating Tertinggi, Film Terbaru)

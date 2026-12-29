@@ -70,7 +70,7 @@ export function MenuRow({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <AppIcon name={icon} size={22} color={COLORS.text} />
+      <AppIcon name={icon} size={22} color={COLORS.brand} />
       <Text style={[s.rowText, s.flex]}>{label}</Text>
       <AppIcon name="chevron-right" size={20} color={COLORS.muted} />
     </Pressable>

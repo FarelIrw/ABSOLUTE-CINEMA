@@ -1,11 +1,11 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { Avatar, Field, Screen } from "../../components/AccountUI";
 import AppIcon from "../../components/AppIcon";
 import { useAuth } from "../../context/AuthContext";
 import { validateCallsign } from "../../lib/authValidation";
-import { changeAvatar } from "../../lib/avatar";
+import { changeAvatar, removeAvatar } from "../../lib/avatar";
 import { supabase } from "../../lib/supabase";
 import { accountStyles as s } from "../../styles/accountStyles";
 import { COLORS } from "../../styles/theme";
@@ -31,6 +31,30 @@ export default function EditProfile() {
     } finally {
       setUploading(false);
     }
+  };
+
+  // Hapus foto profil (dengan konfirmasi)
+  const deletePhoto = () => {
+    if (uploading) return;
+    Alert.alert("Hapus foto profil?", "Foto akan dihapus dan diganti inisial namamu.", [
+      { text: "Batal", style: "cancel" },
+      {
+        text: "Hapus",
+        style: "destructive",
+        onPress: async () => {
+          setUploading(true);
+          setMessage(null);
+          try {
+            await removeAvatar(user.id);
+          } catch (error) {
+            console.warn("[avatar]", error);
+            setMessage("Foto gagal dihapus. Coba lagi.");
+          } finally {
+            setUploading(false);
+          }
+        },
+      },
+    ]);
   };
 
   const save = async () => {
@@ -61,6 +85,11 @@ export default function EditProfile() {
         <Pressable onPress={pickPhoto}>
           <Text style={s.link}>Ubah Foto Profil</Text>
         </Pressable>
+        {user.avatarUrl ? (
+          <Pressable onPress={deletePhoto} accessibilityRole="button">
+            <Text style={[s.link, { color: COLORS.red }]}>Hapus Foto</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <Field label="Nama Lengkap" icon="account-outline" value={name} onChangeText={setName} maxLength={20} />

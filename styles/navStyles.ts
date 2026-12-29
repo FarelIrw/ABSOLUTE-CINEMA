@@ -6,7 +6,7 @@ export const NAV = {
   surface: COLORS.surface, // sama dengan header & kartu
   border: COLORS.border,
   muted: COLORS.muted, // teks redup
-  active: COLORS.text, // warna ikon & label tab aktif
+  active: COLORS.brand, // warna ikon & label tab aktif (merah merek)
 };
 
 // External style: dipakai oleh components/BottomNav.tsx

@@ -1,8 +1,8 @@
 import { StyleSheet } from "react-native";
 import { COLORS, RADIUS, SPACE, TYPE } from "./theme";
 
-// Warna aksen halaman akun (ungu seperti desain). Ganti di sini bila mau warna lain.
-export const ACCENT = "#8b5cf6";
+// Warna aksen halaman akun = merah merek aplikasi (COLORS.brand).
+export const ACCENT = COLORS.brand;
 
 export const accountStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg },

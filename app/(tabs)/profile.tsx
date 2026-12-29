@@ -67,7 +67,7 @@ export default function ProfileScreen() {
           <Text style={s.heading}>Aktivitas Saya</Text>
           <View style={{ flexDirection: "row", gap: SPACE.md }}>
             <View style={[s.card, s.stat, s.flex]}>
-              <AppIcon name="heart-outline" size={26} color={COLORS.red} />
+              <AppIcon name="heart-outline" size={26} color={COLORS.brand} />
               <Text style={s.name}>{favorites ?? "-"}</Text>
               <Text style={s.label}>Favorit</Text>
             </View>

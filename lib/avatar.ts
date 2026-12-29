@@ -43,3 +43,11 @@ export async function changeAvatar(userId: string): Promise<boolean> {
   await removeAvatars(userId, path).catch(() => {}); // gagal bersih-bersih tidak masalah
   return true;
 }
+
+// Hapus foto profil: file di Storage dihapus, lalu avatar_url dikosongkan
+// sehingga tampilan kembali ke inisial nama.
+export async function removeAvatar(userId: string): Promise<void> {
+  await removeAvatars(userId);
+  const { error } = await supabase.auth.updateUser({ data: { avatar_url: null } });
+  if (error) throw error;
+}
