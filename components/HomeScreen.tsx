@@ -1,21 +1,11 @@
 import { useMemo } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { formatDuration } from "../functions/movieUtils";
+import { ScrollView, View } from "react-native";
 import { MovieDetails } from "../functions/tmdb";
 import { homeStyles } from "../styles/homeStyles";
 import { Movie } from "../types/movie";
-import BottomFade, { FadeStop } from "./BottomFade";
+import HeroCarousel from "./HeroCarousel";
 import MovieRow from "./MovieRow";
-import Poster from "./Poster";
-import RatingBadge from "./RatingBadge";
 import ScreenHeader from "./ScreenHeader";
-
-// Gradasi hero sesuai desain: bawah = warna latar penuh, tengah 55%, atas transparan
-const HERO_FADE: FadeStop[] = [
-  { at: 0, opacity: 1 },
-  { at: 0.5, opacity: 0.55 },
-  { at: 1, opacity: 0 },
-];
 
 interface HomeScreenProps {
   movies: Movie[]; // data gabungan manual + TMDB (allMovies dari App)
@@ -39,51 +29,17 @@ export default function HomeScreen({ movies, details, onSeeAll, onMoviePress }: 
     [movies]
   );
 
-  const featured = topRated[0];
-  const featuredPoster = featured ? details[featured.id]?.posterUrl : null;
-
   return (
     <View style={homeStyles.container}>
       <ScreenHeader title="Absolute Cinema" subtitle="Tonton film favoritmu" />
 
       <ScrollView contentContainerStyle={homeStyles.content} showsVerticalScrollIndicator={false}>
-        {featured && (
-          <Pressable
-            style={({ pressed }) => [homeStyles.hero, pressed && { opacity: 0.7 }]}
-            onPress={() => onMoviePress(featured)}
-            accessibilityRole="button"
-            accessibilityLabel={`Film unggulan: ${featured.title}`}
-            accessibilityHint="Buka detail film"
-          >
-            <Poster
-              uri={featuredPoster}
-              title={featured.title}
-              style={homeStyles.heroImage}
-              textSize={22}
-            />
-
-            {/* Gradasi di bawah poster agar teks terbaca */}
-            <BottomFade height={360} maxOpacity={1} stops={HERO_FADE} />
-
-            <View style={homeStyles.heroInfo}>
-              <View style={homeStyles.heroTagRow}>
-                <Text style={homeStyles.heroTag}>UNGGULAN</Text>
-                <RatingBadge rating={featured.rating} size="md" />
-              </View>
-              <Text style={homeStyles.heroTitle} numberOfLines={2}>
-                {featured.title}
-              </Text>
-              <Text style={homeStyles.heroMeta} numberOfLines={1}>
-                {featured.genre.join(", ")} • {featured.year} •{" "}
-                {formatDuration(featured.duration)}
-              </Text>
-
-              <View style={homeStyles.heroCta}>
-                <Text style={homeStyles.heroCtaText}>Lihat Detail</Text>
-              </View>
-            </View>
-          </Pressable>
-        )}
+        {/* Carousel: 5 film dengan rating tertinggi */}
+        <HeroCarousel
+          movies={topRated.slice(0, 5)}
+          details={details}
+          onMoviePress={onMoviePress}
+        />
 
         <MovieRow
           title="Rating Tertinggi"
