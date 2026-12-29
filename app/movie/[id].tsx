@@ -111,6 +111,17 @@ export default function MovieDetail() {
     }
   };
 
+  // Catat ke riwayat tontonan saat trailer diputar
+  const saveHistory = () => {
+    if (!user || !movie) return;
+    supabase
+      .from("watch_history")
+      .upsert({ user_id: user.id, movie_id: movie.id, watched_at: new Date().toISOString() })
+      .then(({ error }) => {
+        if (error) console.warn("[riwayat]", error.message);
+      });
+  };
+
   // Tombol kembali. canGoBack() false jika layar ini dibuka langsung (mis. dari link),
   // tidak ada layar sebelumnya, maka diganti ke Beranda.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
@@ -199,7 +210,12 @@ export default function MovieDetail() {
 
           {/* Pemutar Trailer */}
           <View style={s.section}>
-            <TrailerPlayer videoUrl={movie.trailerUrl} title={movie.title} />
+            <TrailerPlayer
+              key={movie.id}
+              videoUrl={movie.trailerUrl}
+              title={movie.title}
+              onPlay={saveHistory}
+            />
           </View>
 
           {/* Tombol favorit utama: memakai handler yang sama dengan tombol hati di atas poster */}

@@ -1,3 +1,4 @@
+import { useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { useEffect, useRef } from "react";
@@ -7,13 +8,19 @@ type TrailerPlayerProps = {
   /** Direct URL file .mp4 dari Supabase Storage */
   videoUrl?: string;
   title?: string;
+  /** Dipanggil saat video mulai diputar */
+  onPlay?: () => void;
 };
 
-export default function TrailerPlayer({ videoUrl, title }: TrailerPlayerProps) {
+export default function TrailerPlayer({ videoUrl, title, onPlay }: TrailerPlayerProps) {
   const videoRef = useRef<VideoView>(null);
 
   const player = useVideoPlayer(videoUrl ?? null, (p) => {
     p.loop = false;
+  });
+
+  useEventListener(player, "playingChange", ({ isPlaying }) => {
+    if (isPlaying) onPlay?.();
   });
 
   // Buka kunci orientasi saat player aktif agar bisa rotate otomatis ke landscape
