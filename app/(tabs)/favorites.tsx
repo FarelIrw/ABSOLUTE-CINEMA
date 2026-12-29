@@ -10,10 +10,15 @@ import {
   Text,
   View,
 } from "react-native";
+import AppIcon from "../../components/AppIcon";
+import RatingBadge from "../../components/RatingBadge";
+import ScreenHeader from "../../components/ScreenHeader";
+import StateView from "../../components/StateView";
 import { useAuth } from "../../context/AuthContext";
 import { useMovies } from "../../context/MoviesContext";
 import { supabase } from "../../lib/supabase";
 import { exploreStyles } from "../../styles/exploreStyles";
+import { COLORS, NAV_CLEARANCE, RADIUS, SPACE, TABULAR, TYPE } from "../../styles/theme";
 
 interface FavoriteRow {
   movie_id: number;
@@ -124,14 +129,17 @@ export default function FavoritesScreen() {
   }
 
   return (
-    <View style={[exploreStyles.container, styles.screen]}>
-      <Text style={styles.heading}>Favorit Saya</Text>
-      <Text style={styles.subheading}>
-        {user ? `Akun: ${user.callsign}` : "Masuk untuk menyimpan favorit"}
-      </Text>
+    <View style={exploreStyles.container}>
+      <ScreenHeader
+        title="Favorit Saya"
+        subtitle={
+          user ? `${favoriteMovies.length} film • ${user.callsign}` : "Masuk untuk menyimpan favorit"
+        }
+      />
 
       {errorMsg ? (
         <View style={styles.errorBox}>
+          <AppIcon name="alert-outline" size={18} color={COLORS.errorSoft} />
           <Text style={styles.errorText}>{errorMsg}</Text>
         </View>
       ) : null}
@@ -139,9 +147,7 @@ export default function FavoritesScreen() {
       <FlatList
         data={favoriteMovies}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={
-          favoriteMovies.length === 0 ? styles.emptyContainer : styles.listContent
-        }
+        contentContainerStyle={[styles.listContent, errorMsg ? styles.listContentAfterError : null]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -150,17 +156,18 @@ export default function FavoritesScreen() {
           />
         }
         ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <Text style={styles.emptyTitle}>Belum ada film favorit</Text>
-            <Text style={styles.hintText}>
-              Buka detail film lalu tambahkan ke favorit untuk menyimpannya ke akunmu.
-            </Text>
-          </View>
+          <StateView
+            icon="heart-outline"
+            title="Belum ada film favorit"
+            message="Simpan film yang ingin kamu tonton nanti dari halaman jelajah."
+            actionLabel="Jelajahi Film"
+            onAction={() => router.navigate("/explore")}
+          />
         }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <Pressable
-              style={styles.cardMain}
+              style={({ pressed }) => [styles.cardMain, pressed && styles.pressed]}
               onPress={() =>
                 router.push({
                   pathname: "/movie/[id]",
@@ -186,142 +193,127 @@ export default function FavoritesScreen() {
                 <Text style={styles.meta}>
                   {item.year ?? "-"} • {item.genre.length > 0 ? item.genre.join(", ") : "Film"}
                 </Text>
+                <RatingBadge rating={item.rating} size="inline" overlay={false} />
               </View>
             </Pressable>
 
             <Pressable
-              style={[
+              style={({ pressed }) => [
                 styles.removeBtn,
                 removingId === item.id && styles.disabledBtn,
+                pressed && styles.pressed,
               ]}
               onPress={() => handleRemoveFavorite(item.id)}
               disabled={removingId === item.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Hapus ${item.title} dari favorit`}
             >
               {removingId === item.id ? (
-                <ActivityIndicator size="small" color="#ffffff" />
+                <ActivityIndicator size="small" color={COLORS.red} />
               ) : (
-                <Text style={styles.removeBtnText}>Hapus</Text>
+                <AppIcon name="trash-can-outline" size={20} color={COLORS.red} />
               )}
             </Pressable>
           </View>
         )}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    paddingTop: 20,
-    paddingHorizontal: 16,
-  },
   center: {
     alignItems: "center",
     justifyContent: "center",
   },
-  heading: {
-    color: "#ffffff",
-    fontSize: 22,
-    fontWeight: "700",
-  },
-  subheading: {
-    color: "#a1a1aa",
-    fontSize: 13,
-    marginTop: 4,
-    marginBottom: 14,
+  hintText: {
+    ...TYPE.bodySm,
+    color: COLORS.mutedAlt,
+    marginTop: SPACE.sm,
+    textAlign: "center",
   },
   listContent: {
-    paddingBottom: 96,
-    gap: 12,
+    paddingHorizontal: SPACE.lg,
+    paddingTop: SPACE.lg,
+    paddingBottom: NAV_CLEARANCE,
   },
-  emptyContainer: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingBottom: 96,
+  listContentAfterError: {
+    paddingTop: SPACE.md,
   },
-  emptyBox: {
-    alignItems: "center",
-    paddingHorizontal: 24,
-    gap: 6,
-  },
-  emptyTitle: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  hintText: {
-    color: "#a1a1aa",
-    fontSize: 13,
-    textAlign: "center",
-    marginTop: 8,
+  separator: {
+    height: SPACE.md,
   },
   errorBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.sm,
     backgroundColor: "rgba(239, 68, 68, 0.15)",
     borderColor: "rgba(239, 68, 68, 0.4)",
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 12,
+    borderRadius: RADIUS.base,
+    padding: SPACE.md,
+    marginHorizontal: SPACE.lg,
+    marginTop: SPACE.lg,
   },
   errorText: {
-    color: "#fca5a5",
-    fontSize: 13,
+    flex: 1,
+    ...TYPE.bodySm,
+    color: COLORS.errorSoft,
   },
   card: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#181820",
-    borderRadius: 12,
-    padding: 10,
-    gap: 10,
+    backgroundColor: COLORS.surfaceAlt,
+    borderWidth: 1,
+    borderColor: COLORS.borderAlt,
+    borderRadius: RADIUS.md,
+    padding: SPACE.md,
+    gap: SPACE.md,
   },
   cardMain: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
-    gap: 12,
+    gap: SPACE.md,
   },
   poster: {
-    width: 52,
-    height: 76,
-    borderRadius: 8,
-    backgroundColor: "#272733",
+    width: 58,
+    height: 87,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.chipAlt,
   },
   posterPlaceholder: {
     alignItems: "center",
     justifyContent: "center",
   },
   placeholderText: {
-    color: "#a1a1aa",
-    fontSize: 10,
-    fontWeight: "600",
+    ...TYPE.navLabel,
+    color: COLORS.mutedAlt,
   },
   info: {
     flex: 1,
-    gap: 4,
+    gap: SPACE.xs,
   },
   title: {
-    color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "600",
+    ...TYPE.titleMd,
+    color: COLORS.text,
   },
   meta: {
-    color: "#a1a1aa",
-    fontSize: 12,
+    ...TYPE.caption,
+    ...TABULAR,
+    color: COLORS.mutedAlt,
   },
   removeBtn: {
-    backgroundColor: "#2b2b38",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    minWidth: 68,
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.buttonAlt,
     alignItems: "center",
+    justifyContent: "center",
   },
-  removeBtnText: {
-    color: "#f87171",
-    fontSize: 12,
-    fontWeight: "600",
+  pressed: {
+    opacity: 0.7,
   },
   disabledBtn: {
     opacity: 0.6,

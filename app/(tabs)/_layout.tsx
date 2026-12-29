@@ -10,8 +10,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="explore" />
       <Tabs.Screen name="favorites" />
-      <Tabs.Screen name="subscription" />
       <Tabs.Screen name="profile" />
+
     </Tabs>
   );
 }

@@ -1,89 +1,120 @@
 import { StyleSheet } from "react-native";
+import { COLORS, NAV_CLEARANCE, RADIUS, SPACE, TABULAR, TYPE } from "./theme";
 
 export const exploreStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0f0f14",
+    backgroundColor: COLORS.bg,
   },
+  // (header lama dipindah ke components/ScreenHeader.tsx; key tetap ada untuk kompatibilitas)
   header: {
     paddingTop: 56,
     paddingBottom: 16,
     paddingHorizontal: 20,
-    backgroundColor: "#1a1a24",
+    backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#2a2a38",
+    borderBottomColor: COLORS.border,
   },
   title: {
     fontSize: 26,
     fontWeight: "bold",
-    color: "#ffffff",
+    color: COLORS.text,
+  },
+
+  // Chip filter genre
+  chipsWrap: {
+    paddingTop: SPACE.lg,
+    paddingBottom: SPACE.xs,
+  },
+  chipsContent: {
+    paddingHorizontal: SPACE.lg,
+    gap: SPACE.sm,
+  },
+  chip: {
+    minHeight: 40,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: SPACE.lg,
+    paddingVertical: SPACE.sm,
+    borderRadius: RADIUS.chip,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  chipActive: {
+    backgroundColor: COLORS.text,
+    borderWidth: 0,
+  },
+  chipText: {
+    ...TYPE.labelMd,
+    color: COLORS.text,
+  },
+  chipTextActive: {
+    color: COLORS.bg,
+  },
+
+  // Daftar hasil
+  listContent: {
+    paddingTop: SPACE.md,
+    paddingBottom: NAV_CLEARANCE,
+  },
+  listSeparator: {
+    height: SPACE.md,
+  },
+  resultCount: {
+    color: COLORS.muted,
+    fontSize: 13,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 2,
   },
 
   // Kartu horizontal: poster di kiri, teks di kanan
   card: {
     flexDirection: "row",
-    backgroundColor: "#1a1a24",
-    borderRadius: 12,
-    padding: 12,
-    marginHorizontal: 16,
-    marginVertical: 6,
+    gap: SPACE.md,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACE.sm,
+    marginHorizontal: SPACE.lg,
   },
   posterWrapper: {
-    width: 100,
-    height: 150,
-    marginRight: 12,
+    width: 76,
+    height: 114,
+    borderRadius: RADIUS.sm,
+    overflow: "hidden",
+    backgroundColor: COLORS.border,
   },
   // Poster TMDB (rasio 2:3, jadi 100x150 pas tanpa terpotong)
   poster: {
-    width: 100,
-    height: 150,
-    borderRadius: 8,
-    backgroundColor: "#0f0f14",
+    width: 76,
+    height: 114,
+    borderRadius: RADIUS.sm,
   },
-  // Kotak pengganti saat poster belum ada / token kosong
-  posterPlaceholder: {
-    width: 100,
-    height: 150,
-    borderRadius: 8,
-    backgroundColor: "#2a2a38",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 8,
-  },
-  posterPlaceholderText: {
-    color: "#ffffff",
-    fontSize: 13,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  // Badge rating di pojok kanan atas poster
+  // Badge rating di pojok kiri bawah poster supaya tidak menutup gambar utama
   ratingBadge: {
     position: "absolute",
-    top: 2,
-    right: 2,
-    backgroundColor: "rgba(0,0,0,0.75)",
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: 6,
+    left: SPACE.xs,
+    bottom: SPACE.xs,
   },
   cardBody: {
     flex: 1,
+    gap: SPACE.xs,
+    paddingVertical: SPACE.xs,
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#ffffff",
-    marginBottom: 4,
+    ...TYPE.titleMd,
+    color: COLORS.text,
   },
   cardInfo: {
-    fontSize: 12,
-    color: "#a0a0b0",
-    marginBottom: 6,
+    ...TYPE.caption,
+    ...TABULAR,
+    color: COLORS.muted,
   },
   cardSynopsis: {
-    paddingTop: 20,
-    lineHeight: 20,
-    color: "#c4c4d0",
-    textAlign: "justify"
+    ...TYPE.bodySm,
+    color: COLORS.textSoft,
   },
 });

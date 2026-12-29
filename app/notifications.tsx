@@ -158,8 +158,8 @@ export default function NotificationsScreen() {
           },
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DAILY,
-            hour: 14,
-            minute: 50,
+            hour: 20,
+            minute: 40,
           },
         }),
       "Pengingat harian dijadwalkan setiap pukul 14.50.",
@@ -307,6 +307,13 @@ export default function NotificationsScreen() {
             label="Buka tab Favorit"
             icon="heart-outline"
             onPress={() => scheduleRoutingTest({ screen: "favorites" }, "tab Favorit")}
+            disabled={busy}
+            secondary
+          />
+          <ActionButton
+            label="Buka tab Baru"
+            icon="star-outline"
+            onPress={() => scheduleRoutingTest({ screen: "tabbaru" }, "tab Baru")}
             disabled={busy}
             secondary
           />

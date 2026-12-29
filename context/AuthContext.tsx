@@ -74,7 +74,7 @@ function translateAuthError(error: AuthError): string {
     case "over_email_send_rate_limit":
       return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
     default:
-      return "Terjadi kesalahan. Silakan coba lagi.";
+      return `Terjadi kesalahan (${error.code ?? error.status}): ${error.message}`;
   }
 }
 

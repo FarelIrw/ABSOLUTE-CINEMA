@@ -1,10 +1,21 @@
 import { useMemo } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { formatDuration } from "../functions/movieUtils";
 import { MovieDetails } from "../functions/tmdb";
 import { homeStyles } from "../styles/homeStyles";
 import { Movie } from "../types/movie";
+import BottomFade, { FadeStop } from "./BottomFade";
 import MovieRow from "./MovieRow";
+import Poster from "./Poster";
+import RatingBadge from "./RatingBadge";
+import ScreenHeader from "./ScreenHeader";
+
+// Gradasi hero sesuai desain: bawah = warna latar penuh, tengah 55%, atas transparan
+const HERO_FADE: FadeStop[] = [
+  { at: 0, opacity: 1 },
+  { at: 0.5, opacity: 0.55 },
+  { at: 1, opacity: 0 },
+];
 
 interface HomeScreenProps {
   movies: Movie[]; // data gabungan manual + TMDB (allMovies dari App)
@@ -33,39 +44,43 @@ export default function HomeScreen({ movies, details, onSeeAll, onMoviePress }: 
 
   return (
     <View style={homeStyles.container}>
-      <View style={homeStyles.header}>
-        <Text style={homeStyles.title}>Absolute Cinema</Text>
-        <Text style={{ color: "#a0a0b0", marginTop: 4 }}>
-          Tonton film favoritmu
-        </Text>
-      </View>
+      <ScreenHeader title="Absolute Cinema" subtitle="Tonton film favoritmu" />
 
-      <ScrollView contentContainerStyle={homeStyles.content}>
+      <ScrollView contentContainerStyle={homeStyles.content} showsVerticalScrollIndicator={false}>
         {featured && (
-          <Pressable style={homeStyles.hero} onPress={() => onMoviePress(featured)}>
-            {featuredPoster ? (
-              <Image
-                source={{ uri: featuredPoster }}
-                style={homeStyles.heroImage}
-                resizeMode="cover"
-              />
-            ) : (
-              <View style={homeStyles.heroPlaceholder}>
-                <Text style={homeStyles.heroPlaceholderText}>
-                  {featured.title}
-                </Text>
-              </View>
-            )}
+          <Pressable
+            style={({ pressed }) => [homeStyles.hero, pressed && { opacity: 0.7 }]}
+            onPress={() => onMoviePress(featured)}
+            accessibilityRole="button"
+            accessibilityLabel={`Film unggulan: ${featured.title}`}
+            accessibilityHint="Buka detail film"
+          >
+            <Poster
+              uri={featuredPoster}
+              title={featured.title}
+              style={homeStyles.heroImage}
+              textSize={22}
+            />
+
+            {/* Gradasi di bawah poster agar teks terbaca */}
+            <BottomFade height={360} maxOpacity={1} stops={HERO_FADE} />
 
             <View style={homeStyles.heroInfo}>
-              <Text style={homeStyles.heroTag}>⭐ {featured.rating} • UNGGULAN</Text>
+              <View style={homeStyles.heroTagRow}>
+                <Text style={homeStyles.heroTag}>UNGGULAN</Text>
+                <RatingBadge rating={featured.rating} size="md" />
+              </View>
               <Text style={homeStyles.heroTitle} numberOfLines={2}>
                 {featured.title}
               </Text>
-              <Text style={homeStyles.heroMeta}>
+              <Text style={homeStyles.heroMeta} numberOfLines={1}>
                 {featured.genre.join(", ")} • {featured.year} •{" "}
                 {formatDuration(featured.duration)}
               </Text>
+
+              <View style={homeStyles.heroCta}>
+                <Text style={homeStyles.heroCtaText}>Lihat Detail</Text>
+              </View>
             </View>
           </Pressable>
         )}

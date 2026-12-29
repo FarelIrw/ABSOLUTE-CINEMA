@@ -3,7 +3,7 @@
     "name": "absolute-cinema",
     "slug": "absolute-cinema",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "absolutecinema",
@@ -45,7 +45,8 @@
           "locationWhenInUsePermission": "Izinkan Absolute Cinema mengakses lokasi saat Anda meminta koordinat lokasi saat ini."
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-video"
     ],
     "extra": {
       "router": {
