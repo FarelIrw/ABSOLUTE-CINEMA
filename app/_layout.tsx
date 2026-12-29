@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import * as Notifications from "expo-notifications";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import NotificationRouter from "../components/NotificationRouter";
+import PushRegistrar from "../components/PushRegistrar";
 import { MoviesProvider } from "../context/MoviesContext";
 
 Notifications.setNotificationHandler({
@@ -63,6 +64,7 @@ export default function RootLayout() {
         />
         <AuthGate />
         <NotificationRouter />
+        <PushRegistrar />
       </MoviesProvider>
     </AuthProvider>
   );

@@ -127,6 +127,17 @@ export const detailStyles = StyleSheet.create({
   nextTitle: { ...TYPE.labelMd, color: COLORS.text },
   nextMeta: { ...TYPE.caption, ...TABULAR, color: COLORS.muted },
 
+  // Pengingat nonton
+  reminderButton: { flexDirection: "row", gap: SPACE.sm },
+  reminderOptions: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  reminderStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  reminderStatusText: { ...TYPE.caption, color: COLORS.textSoft },
+  reminderCancel: { ...TYPE.labelMd, color: COLORS.red },
+
   inlineError: { color: COLORS.red, fontSize: 13, marginTop: 12 },
   notFound: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
 });

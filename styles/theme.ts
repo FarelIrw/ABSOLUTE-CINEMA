@@ -10,6 +10,7 @@ export const COLORS = {
   textSoft: "#c4c4d0", // sinopsis
   gold: "#facc15", // rating biasa
   green: "#22c55e", // rating > 8
+  brand: "#E50914", // merah khas Absolute Cinema: aksen utama (ikon aktif, tautan, tombol utama akun)
   red: "#f87171", // aksi hapus / error
   redBg: "#2a1a1f",
   overlay: "rgba(0,0,0,0.65)",

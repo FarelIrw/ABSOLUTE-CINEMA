@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View, ViewStyle } from "react-native";
 import { COLORS } from "../styles/theme";
 
 // Titik gradasi: at 0 = tepi bawah, 1 = tepi atas; opacity = kepekatan warna latar di titik itu
@@ -15,38 +14,38 @@ interface BottomFadeProps {
 }
 
 // Gradasi transparan -> warna latar di tepi bawah gambar, tanpa library tambahan.
-// Dibuat dari pita-pita tipis dengan kurva ease-in supaya halus.
-const STEPS = 24;
-const DEFAULT_LAYERS = Array.from({ length: STEPS }, (_, i) => Math.pow((i + 1) / STEPS, 1.6));
+// Memakai gradasi bawaan React Native, jadi mulus tanpa garis-garis.
+const DEFAULT_STOPS: FadeStop[] = [
+  { at: 0, opacity: 1 },
+  { at: 0.25, opacity: 0.63 },
+  { at: 0.5, opacity: 0.33 },
+  { at: 0.75, opacity: 0.11 },
+  { at: 1, opacity: 0 },
+];
 
-// Interpolasi linear antar titik gradasi
-function opacityAt(stops: FadeStop[], t: number): number {
-  const sorted = [...stops].sort((a, b) => a.at - b.at);
-  if (t <= sorted[0].at) return sorted[0].opacity;
-  for (let i = 1; i < sorted.length; i++) {
-    const prev = sorted[i - 1];
-    const next = sorted[i];
-    if (t <= next.at) {
-      const ratio = (t - prev.at) / (next.at - prev.at);
-      return prev.opacity + (next.opacity - prev.opacity) * ratio;
-    }
-  }
-  return sorted[sorted.length - 1].opacity;
+// COLORS.bg (#rrggbb) + opacity -> #rrggbbaa
+function withAlpha(opacity: number): string {
+  const alpha = Math.round(opacity * 255).toString(16).padStart(2, "0");
+  return `${COLORS.bg}${alpha}`;
 }
 
-export default function BottomFade({ height, maxOpacity = 0.92, stops }: BottomFadeProps) {
-  const layers = useMemo(() => {
-    if (!stops) return DEFAULT_LAYERS;
-    const count = Math.max(8, Math.ceil(height / 8)); // ~8px per pita
-    return Array.from({ length: count }, (_, i) => opacityAt(stops, 1 - (i + 0.5) / count));
-  }, [height, stops]);
+export default function BottomFade({ height, maxOpacity = 0.92, stops = DEFAULT_STOPS }: BottomFadeProps) {
+  const colors = [...stops]
+    .sort((a, b) => a.at - b.at)
+    .map((stop) => `${withAlpha(Math.min(maxOpacity, stop.opacity))} ${stop.at * 100}%`);
+  const gradient = `linear-gradient(to top, ${colors.join(", ")})`;
 
   return (
-    <View style={[styles.wrap, { height }]} pointerEvents="none">
-      {layers.map((o, i) => (
-        <View key={i} style={{ flex: 1, backgroundColor: COLORS.bg, opacity: Math.min(maxOpacity, o) }} />
-      ))}
-    </View>
+    <View
+      style={[
+        styles.wrap,
+        // react-native-web memakai nama CSS biasa, Android/iOS memakai nama experimental_
+        Platform.OS === "web"
+          ? ({ height, backgroundImage: gradient } as ViewStyle)
+          : { height, experimental_backgroundImage: gradient },
+      ]}
+      pointerEvents="none"
+    />
   );
 }
 

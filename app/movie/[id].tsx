@@ -16,6 +16,13 @@ import Poster from "../../components/Poster";
 import { useAuth } from "../../context/AuthContext";
 import { useMovies } from "../../context/MoviesContext";
 import { formatDuration } from "../../functions/movieUtils";
+import {
+  cancelWatchReminder,
+  notifyFavoriteSaved,
+  REMINDER_OPTIONS,
+  ReminderKey,
+  scheduleWatchReminder,
+} from "../../functions/watchNotifications";
 import { supabase } from "../../lib/supabase";
 import { detailStyles as s } from "../../styles/detailStyles";
 import { COLORS, SPACE, ratingColor } from "../../styles/theme";
@@ -43,6 +50,11 @@ export default function MovieDetail() {
   const [liked, setLiked] = useState(false);
   const [savingFavorite, setSavingFavorite] = useState(false);
   const togglingRef = useRef(false);
+
+  // Pengingat nonton: daftar pilihan waktu, teks status, dan pesan galat
+  const [reminderOpen, setReminderOpen] = useState(false);
+  const [reminderLabel, setReminderLabel] = useState<string | null>(null);
+  const [reminderError, setReminderError] = useState<string | null>(null);
 
   // Sinkronkan status favorit dari Supabase saat film atau user berubah
   useEffect(() => {
@@ -95,6 +107,7 @@ export default function MovieDetail() {
           movie_id: movie.id,
         });
         if (error) setLiked(!nextLiked); // Rollback jika gagal
+        else notifyFavoriteSaved(movie); // notifikasi lokal instan: "Tersimpan di Favorit!"
       } else {
         const { error } = await supabase
           .from("favorites")
@@ -109,6 +122,36 @@ export default function MovieDetail() {
       togglingRef.current = false;
       setSavingFavorite(false);
     }
+  };
+
+  // Pilih waktu pengingat -> jadwalkan notifikasi lokal
+  const handleReminder = async (key: ReminderKey) => {
+    if (!movie) return;
+    setReminderError(null);
+    try {
+      const label = await scheduleWatchReminder(movie, key);
+      setReminderLabel(label);
+      setReminderOpen(false);
+    } catch (e) {
+      setReminderError(e instanceof Error ? e.message : "Pengingat gagal dibuat.");
+    }
+  };
+
+  const handleCancelReminder = async () => {
+    if (!movie) return;
+    await cancelWatchReminder(movie.id).catch(() => {});
+    setReminderLabel(null);
+  };
+
+  // Catat ke riwayat tontonan saat trailer diputar
+  const saveHistory = () => {
+    if (!user || !movie) return;
+    supabase
+      .from("watch_history")
+      .upsert({ user_id: user.id, movie_id: movie.id, watched_at: new Date().toISOString() })
+      .then(({ error }) => {
+        if (error) console.warn("[riwayat]", error.message);
+      });
   };
 
   // Tombol kembali. canGoBack() false jika layar ini dibuka langsung (mis. dari link),
@@ -199,7 +242,12 @@ export default function MovieDetail() {
 
           {/* Pemutar Trailer */}
           <View style={s.section}>
-            <TrailerPlayer videoUrl={movie.trailerUrl} title={movie.title} />
+            <TrailerPlayer
+              key={movie.id}
+              videoUrl={movie.trailerUrl}
+              title={movie.title}
+              onPlay={saveHistory}
+            />
           </View>
 
           {/* Tombol favorit utama: memakai handler yang sama dengan tombol hati di atas poster */}
@@ -223,6 +271,43 @@ export default function MovieDetail() {
               {isLiked ? "Tersimpan di Favorit" : "Tambah ke Favorit"}
             </Text>
           </Pressable>
+
+          {/* Pengingat nonton (notifikasi lokal terjadwal) */}
+          <View style={s.section}>
+            <Pressable
+              style={({ pressed }) => [s.buttonSecondary, s.reminderButton, pressed && s.pressed]}
+              onPress={() => setReminderOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityLabel="Ingatkan saya nonton"
+            >
+              <AppIcon name="bell-outline" size={18} color={COLORS.text} />
+              <Text style={s.buttonSecondaryText}>Ingatkan Saya Nonton</Text>
+            </Pressable>
+
+            {reminderOpen && (
+              <View style={s.reminderOptions}>
+                {REMINDER_OPTIONS.map((option) => (
+                  <Pressable
+                    key={option.key}
+                    style={({ pressed }) => [s.genreChip, pressed && s.pressed]}
+                    onPress={() => handleReminder(option.key)}
+                  >
+                    <Text style={s.genreText}>{option.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+
+            {reminderLabel && (
+              <View style={s.reminderStatus}>
+                <Text style={s.reminderStatusText}>Pengingat aktif: {reminderLabel}</Text>
+                <Pressable onPress={handleCancelReminder} hitSlop={8}>
+                  <Text style={s.reminderCancel}>Batalkan</Text>
+                </Pressable>
+              </View>
+            )}
+            {reminderError && <Text style={s.inlineError}>{reminderError}</Text>}
+          </View>
 
           <View style={s.section}>
             <Text style={s.sectionLabel}>Film berikutnya</Text>

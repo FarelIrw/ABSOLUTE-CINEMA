@@ -105,6 +105,24 @@ export const homeStyles = StyleSheet.create({
     color: COLORS.bg,
   },
 
+  // Titik penanda slide carousel
+  dots: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: SPACE.sm,
+    marginTop: SPACE.md,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.border,
+  },
+  dotActive: {
+    width: 20,
+    backgroundColor: COLORS.brand,
+  },
+
   // Baris horizontal (Rating Tertinggi, Film Terbaru)
   section: {
     marginTop: SPACE.xxl,
