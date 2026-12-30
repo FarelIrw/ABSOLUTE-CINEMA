@@ -57,6 +57,8 @@ export const navStyles = StyleSheet.create({
   label: {
     ...TYPE.navLabel,
     color: NAV.muted,
+    alignSelf: "stretch",
+    textAlign: "center",
   },
   labelActive: {
     color: NAV.active,
