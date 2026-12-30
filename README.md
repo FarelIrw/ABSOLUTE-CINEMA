@@ -1,88 +1,126 @@
-Markdown
-# 🎬 Absolute Cinema
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React Native" />
-  <img src="https://img.shields.io/badge/Expo-000000?style=for-the-badge&logo=expo&logoColor=white" alt="Expo" />
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/TMDB_API-01B4E4?style=for-the-badge&logo=themoviedb&logoColor=white" alt="TMDB API" />
-</p>
+<img src="assets/icon.png" width="96" alt="Ikon Absolute Cinema" />
 
-Aplikasi eksplorasi film open-source berbasis **React Native (Expo)** yang menyajikan daftar film populer, detail ringkasan, pencarian interaktif, serta integrasi data real-time dari **TMDB (The Movie Database)**.
+# Absolute Cinema
 
-> **Tugas Praktikum Pemrograman Mobile**  
-> Laboratorium Informatika — Universitas Muhammadiyah Malang
+Aplikasi mobile untuk menjelajah film, menonton trailer, dan menyimpan favorit.
 
----
+![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Backend-3FCF8E?logo=supabase&logoColor=white)
 
-## 👥 Anggota Tim
+</div>
 
-| NIM | Nama | Role / Branch |
-| :--- | :--- | :--- |
-| `202410370311496` | **Farel Bayu Putra Irawan** | Developer (`Farel`) |
-| `202410370311499` | **Moh. Khairus Shaleh** | Developer (`Khairus`) |
-| `202410370311530` | **Adi Purwito** | Developer (`Adi`) |
+> Tugas Praktikum Pemrograman Mobile, Laboratorium Informatika, Universitas Muhammadiyah Malang.
 
----
+## ✨ Fitur
 
-## ✨ Fitur Utama
+| Area | Yang bisa dilakukan |
+| --- | --- |
+| 🏠 Beranda | Carousel film unggulan, rating tertinggi, dan film terbaru |
+| 🔍 Jelajah | Cari judul, genre, tahun, atau sinopsis, serta filter genre |
+| 🎬 Detail | Sinopsis, rating, durasi, pemutar trailer, pengingat nonton |
+| ❤️ Koleksi | Favorit dan riwayat tontonan per akun |
+| 🔔 Notifikasi | Push film baru dan riwayatnya (geser untuk menghapus) |
+| 👤 Akun | Daftar, masuk, foto profil, ganti password, hapus akun |
+| ⚡ Data | Sinkron Realtime dan skeleton loading |
 
-- 🏠 **Beranda & Trending:** Menampilkan hero banner film pilihan serta daftar film terpopuler.
-- 🔍 **Pencarian Real-Time:** Filter dinamis berdasarkan judul, genre, atau tahun rilis film secara instan.
-- 🏷️ **Filter Genre:** Pengelompokan film berdasarkan kategori genre (*Action, Animation, Drama, Horror, Sci-Fi, Thriller*).
-- 🌐 **Integrasi TMDB API:** Penarikan data *rating*, poster resolusi tinggi, sinopsis bahasa Indonesia, dan durasi film secara otomatis.
-- 🎨 **UI / UX Modern:** Desain antarmuka *dark mode* yang responsif dan nyaman digunakan.
+## 🛠️ Teknologi
 
----
+- **Aplikasi:** Expo, React Native, TypeScript, Expo Router
+- **Backend:** Supabase (Auth, Postgres, Storage, Realtime, Edge Functions)
+- **Data film:** tabel `movies`, dilengkapi poster dan detail dari [TMDB](https://www.themoviedb.org/)
+- **Lainnya:** Expo Notifications, Expo Video, Expo SecureStore
 
-## 🛠️ Teknologi yang Digunakan
+## 🚀 Menjalankan Proyek
 
-- **Framework:** [React Native](https://reactnative.dev/) (Expo SDK)
-- **Bahasa:** [TypeScript](https://www.typescriptlang.org/)
-- **API:** [The Movie Database (TMDB)](https://www.themoviedb.org/)
-- **Icons:** Expo Vector Icons (`Ionicons`)
-- **Version Control:** Git & GitHub (Workflow: Branch per anggota & Pull Request)
+**Prasyarat:** Node.js LTS, proyek Supabase, token TMDB (API Read Access Token), dan HP Android.
 
----
+```bash
+git clone https://github.com/FarelIrw/ABSOLUTE-CINEMA.git
+cd ABSOLUTE-CINEMA
+npm install
+```
 
-## 📁 Struktur Direktori
+Buat file `.env.local` di root proyek:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+EXPO_PUBLIC_TMDB_TOKEN=<tmdb-read-access-token>
+```
+
+> Variabel `EXPO_PUBLIC_*` ikut masuk ke dalam aplikasi. Jangan taruh *service role key* di sini.
+
+Pasang development build sekali, lalu jalankan server:
+
+```bash
+npx eas-cli@latest build --profile development --platform android
+npx expo start --dev-client
+```
+
+Expo Go di Android tidak mendukung push notification, jadi gunakan development build.
+
+## 🗄️ Setup Supabase
+
+1. Jalankan file di `supabase/migrations/` secara berurutan lewat **SQL Editor**.
+2. Siapkan tabel `favorites` (`id`, `user_id`, `movie_id`, `created_at`) dan `subscriptions` (memiliki `user_id`) beserta RLS-nya. Keduanya **belum ada di migrasi**.
+3. Isi tabel `movies`. Kolom `trailer_url` harus berupa tautan langsung ke file video (misalnya `.mp4` di Supabase Storage), bukan tautan YouTube.
+
+Genre yang diterima: `Action`, `Animation`, `Drama`, `Horror`, `Sci-Fi`, `Thriller`.
+
+### Push notification film baru
+
+1. Pasang kredensial **FCM V1** di EAS.
+2. Deploy fungsi dan set secret:
+   ```bash
+   npx supabase functions deploy notify-new-movie --no-verify-jwt
+   npx supabase secrets set WEBHOOK_SECRET=<string-acak-panjang>
+   ```
+3. Buat **Database Webhook** untuk event `INSERT` pada tabel `movies` yang memanggil fungsi tersebut, dengan header `x-webhook-secret` bernilai sama.
+
+## 📦 Build APK
+
+Isi tiga variabel `EXPO_PUBLIC_*` di environment `preview` pada EAS, lalu:
+
+```bash
+npx eas-cli@latest build --profile preview --platform android
+```
+
+## 📁 Struktur Proyek
 
 ```text
-ABSOLUTE-CINEMA/
-├── assets/          # Aset statis (gambar, ikon, logo)
-├── components/      # Komponen UI yang dapat digunakan kembali (MovieCard, SearchBar, BottomNav, dll.)
-├── data/            # Data lokal / fallback daftar film
-├── functions/       # Fungsi utilitas & integrasi TMDB API (`tmdb.ts`, `movieUtils.ts`)
-├── styles/          # File styling terpisah untuk tiap layar & komponen
-├── types/           # Definisi tipe data TypeScript (`movie.ts`)
-├── App.tsx          # Entry point utama aplikasi
-├── app.json         # Konfigurasi Expo
-└── tsconfig.json    # Konfigurasi TypeScript
+app/          Layar dan rute (Expo Router)
+  (auth)/     Masuk dan daftar
+  (tabs)/     Beranda, Jelajah, Favorit, Profil
+  account/    Pengaturan akun
+  movie/      Detail film
+components/   Komponen UI
+context/      State login dan daftar film
+functions/    TMDB, pencarian, pengingat, rute notifikasi
+lib/          Klien Supabase, push, avatar, penyimpanan aman
+styles/       Tema dan gaya
+supabase/     Migrasi database dan Edge Function
+types/        Tipe TypeScript
+```
 
- 🚀 Cara Menjalankan Proyek
-1. Prasyarat
-Pastikan Anda telah menginstal:
+## 🧪 Pemeriksaan Kode
 
-Node.js (Versi LTS)
+```bash
+npx tsc --noEmit
+npm run lint
+```
 
-Aplikasi Expo Go pada ponsel Android / iOS Anda.
+## 👥 Tim
 
-2. Kloning Repositori
-Bash
-git clone [https://github.com/FarelIrw/ABSOLUTE-CINEMA.git](https://github.com/FarelIrw/ABSOLUTE-CINEMA.git)
-cd ABSOLUTE-CINEMA
-3. Instal Dependensi
-Bash
-npm install
-4. Setup Variable Lingkungan (.env.local)
-Buat file .env.local di root proyek dan tambahkan API Read Access Token dari TMDB:
+| NIM | Nama | Branch |
+| --- | --- | --- |
+| 202410370311496 | Farel Bayu Putra Irawan | `Farel` |
+| 202410370311499 | Moh. Khairus Shaleh | `Khairus` |
+| 202410370311530 | Adi Purwito | `Adi` |
 
-Cuplikan kode
-EXPO_PUBLIC_TMDB_TOKEN=isi_token_tmdb_anda_di_sini
-5. Jalankan Aplikasi
-Bash
-npx expo start
-Pindai (scan) QR Code yang muncul di terminal menggunakan aplikasi Expo Go di HP Anda.
+---
 
-📜 Lisensi
-Proyek ini dibuat untuk keperluan akademik Praktikum Pemrograman Mobile UMM.
+Data dan gambar film dilengkapi oleh TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
