@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppIcon from "../../components/AppIcon";
 import BottomFade, { FadeStop } from "../../components/BottomFade";
 import Poster from "../../components/Poster";
+import { Skeleton } from "../../components/Skeleton";
 import { useAuth } from "../../context/AuthContext";
 import { useMovies } from "../../context/MoviesContext";
 import { formatDuration } from "../../functions/movieUtils";
@@ -38,7 +39,7 @@ const POSTER_FADE: FadeStop[] = [
 // Layar detail (route "/movie/:id"), mis. /movie/3
 export default function MovieDetail() {
   const router = useRouter();
-  const { allMovies, details } = useMovies();
+  const { allMovies, details, loading } = useMovies();
   const { session, user } = useAuth();
   const insets = useSafeAreaInsets(); // posisi tombol melayang mengikuti notch / status bar
 
@@ -157,6 +158,15 @@ export default function MovieDetail() {
   // Tombol kembali. canGoBack() false jika layar ini dibuka langsung (mis. dari link),
   // tidak ada layar sebelumnya, maka diganti ke Beranda.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
+
+  // Film belum ada karena daftar masih dimuat (mis. dibuka dari notifikasi)
+  if (!movie && loading) {
+    return (
+      <View style={s.container}>
+        <Skeleton style={{ height: 480 }} />
+      </View>
+    );
+  }
 
   if (!movie) {
     return (
