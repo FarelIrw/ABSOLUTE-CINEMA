@@ -1,18 +1,17 @@
 import * as Notifications from "expo-notifications";
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { AppState } from "react-native";
-import { movies } from "../data/movies";
 import { applyDetails, fetchMovieDetails, MovieDetails } from "../functions/tmdb";
 import { supabase } from "../lib/supabase";
 import { Movie } from "../types/movie";
 
 type MoviesContextValue = {
-  allMovies: Movie[]; // data manual + TMDB
+  allMovies: Movie[]; // data Supabase + TMDB
   details: Record<number, MovieDetails>; // data TMDB per film (kunci = id film)
   loading: boolean; // true sampai pengambilan pertama dari Supabase selesai
 };
 
-const MoviesContext = createContext<MoviesContextValue>({ allMovies: movies, details: {}, loading: false });
+const MoviesContext = createContext<MoviesContextValue>({ allMovies: [], details: {}, loading: true });
 
 // Dulu logika ini ada di App.tsx. Sekarang tiap layar adalah file sendiri (expo-router),
 // jadi data dibagikan lewat Context supaya semua layar bisa memakainya
@@ -75,12 +74,10 @@ export function MoviesProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const catalog = useMemo(() => [...movies, ...uploaded], [uploaded]);
-
-  useEffect(() => {
+    useEffect(() => {
     let ignore = false;
 
-    for (const movie of catalog) {
+    for (const movie of uploaded) {
       fetchMovieDetails(movie.title, movie.year).then((data) => {
         if (!ignore && data) {
           setDetails((prev) => ({ ...prev, [movie.id]: data }));
@@ -91,11 +88,11 @@ export function MoviesProvider({ children }: { children: ReactNode }) {
     return () => {
       ignore = true;
     };
-  }, [catalog]);
+  }, [uploaded]);
 
   const allMovies = useMemo(
-    () => catalog.map((movie) => applyDetails(movie, details[movie.id])),
-    [catalog, details]
+    () => uploaded.map((movie) => applyDetails(movie, details[movie.id])),
+    [uploaded, details]
   );
 
   return (
