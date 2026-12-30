@@ -15,8 +15,8 @@ function greeting(): string {
   return "Selamat malam";
 }
 
-// Header Beranda: foto profil + sapaan + nama di kiri, tombol favorit di kanan.
-// Foto/nama diketuk -> membuka tab Profil. Tombol hati -> membuka tab Favorit.
+// Header Beranda: foto profil + sapaan + nama di kiri, tombol notifikasi di kanan.
+// Foto/nama diketuk -> membuka tab Profil. Tombol lonceng -> membuka riwayat notifikasi.
 export default function HomeHeader() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -45,9 +45,9 @@ export default function HomeHeader() {
       </Pressable>
 
       <HeaderIconButton
-        icon="heart-outline"
-        label="Buka favorit"
-        onPress={() => router.navigate("/favorites")}
+        icon="bell-outline"
+        label="Buka notifikasi"
+        onPress={() => router.push("/inbox")}
       />
     </View>
   );

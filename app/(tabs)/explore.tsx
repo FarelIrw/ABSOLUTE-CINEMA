@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import MovieCard from "../../components/MovieCard";
 import ScreenHeader from "../../components/ScreenHeader";
+import { ListSkeleton } from "../../components/Skeleton";
 import SearchBar, { SearchEmpty } from "../../components/SearchBar";
 import { useMovies } from "../../context/MoviesContext";
 import {
@@ -28,7 +29,7 @@ const filters: Filter[] = [
 // Tab Jelajah (route "/explore")
 export default function Explore() {
   const router = useRouter();
-  const { allMovies, details } = useMovies();
+  const { allMovies, details, loading } = useMovies();
   const [query, setQuery] = useState("");
 
   // Genre disimpan di PARAMETER URL (/explore?genre=Drama), bukan di state.
@@ -85,7 +86,7 @@ export default function Explore() {
       </View>
 
       <FlatList
-        data={visibleMovies}
+        data={loading ? [] : visibleMovies}
         keyExtractor={(item) => String(item.id)}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -98,7 +99,7 @@ export default function Explore() {
             onPress={() => router.push(`/movie/${item.id}`)}
           />
         )}
-        ListEmptyComponent={<SearchEmpty />}
+        ListEmptyComponent={loading ? <ListSkeleton /> : <SearchEmpty />}
       />
     </View>
   );
